@@ -4,7 +4,10 @@ import platform
 import shutil
 import time
 from datetime import datetime
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+INDEX = Path(__file__).with_name("index.html")
 
 logging.basicConfig(
     level=logging.INFO,
@@ -86,9 +89,11 @@ class StatusHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         logging.info("Received request: %s", self.path)
 
-        if self.path.split("?")[0] == "/":
+        path = self.path.split("?")[0]
+
+        if path == "/":
             try:
-                with open("index.html", "rb") as file:
+                with open(INDEX, "rb") as file:
                     response = file.read()
 
                 self.send_response(200)
@@ -109,7 +114,7 @@ class StatusHandler(BaseHTTPRequestHandler):
 
             return
 
-        if self.path != "/status":
+        if path != "/status":
             logging.warning("Unknown endpoint requested: %s", self.path)
             self.send_error(404, "Endpoint not found")
             return
@@ -141,7 +146,7 @@ class StatusHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = HTTPServer(("0.0.0.0", 8000), StatusHandler)
+    server = ThreadingHTTPServer(("0.0.0.0", 8000), StatusHandler)
     print("System Status API running on port 8000")
     print("Endpoint: http://192.168.3.152:8000/status")
 
