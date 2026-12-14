@@ -108,6 +108,11 @@
             </div>
 
             <div class="card">
+                <h2>CPU Temperature</h2>
+                <div class="value" id="temperature">Loading...</div>
+            </div>
+
+            <div class="card">
                 <h2>Memory Used</h2>
                 <div class="value" id="memory">Loading...</div>
 
@@ -179,6 +184,10 @@ document.getElementById("cpu").textContent =
     cpuPercent.toFixed(1) + "%";
 
 updateProgressBar("cpu-bar", cpuPercent);
+document.getElementById("temperature").textContent =
+    data.cpu.temperature_c === null
+        ? "N/A"
+        : data.cpu.temperature_c + " °C";
 
                 const memoryPercent =
                     data.memory.used_mib / data.memory.total_mib * 100;

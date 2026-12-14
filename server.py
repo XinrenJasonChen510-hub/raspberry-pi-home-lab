@@ -60,6 +60,13 @@ def get_cpu_usage():
 
     return round(max(0.0, min(100.0, usage)), 1)
 
+def get_cpu_temperature():
+    try:
+        with open("/sys/class/thermal/thermal_zone0/temp", encoding="utf-8") as file:
+            return round(int(file.read()) / 1000, 1)
+    except (OSError, ValueError):
+        return None
+
 def get_status():
     disk = shutil.disk_usage("/")
 
@@ -72,6 +79,7 @@ def get_status():
         "time": datetime.now().isoformat(timespec="seconds"),
 	"cpu": {
             "usage_percent": get_cpu_usage(),
+            "temperature_c": get_cpu_temperature(),
         },
         "memory": get_memory_info(),
         "disk": {
