@@ -1,72 +1,91 @@
-
 # Raspberry Pi Home Lab
 
 A beginner-friendly home lab project built on Raspberry Pi 4 to practise Linux system administration, Python programming, HTTP APIs, and Git.
 
 ## Features
 
-- Collects Linux system information.
-- Reports memory usage and available memory.
-- Reports root filesystem disk usage.
-- Reports system uptime.
-- Provides a JSON HTTP endpoint at `/status`.
-- Returns HTTP 404 for unknown endpoints.
+- Web dashboard that refreshes every 5 seconds.
+- JSON HTTP endpoint at `/status`.
+- Reports CPU usage and CPU temperature.
+- Reports memory, root filesystem disk usage, and system uptime.
+- Returns HTTP 404 for unknown endpoints and HTTP 500 if status collection fails.
+- Logs requests and errors.
+- Runs automatically at boot as a `systemd` service.
 
 ## Technologies
 
 - Raspberry Pi 4
 - Debian GNU/Linux 13
-- Python 3
-- Python standard library
-- HTTP and JSON
+- Python 3 (standard library only)
+- HTML, CSS, and JavaScript
+- systemd
 - Git and GitHub
 
-## Requirements
-
-- Raspberry Pi or another Linux system
-- Python 3
-- A computer on the same network for testing
-
-## Run the API
-
-Clone the repository or open the project directory on your Raspberry Pi.
-
-Start the server:
+## Run manually
 
 ```bash
 python3 server.py
 ```
 
-Open the following URL from a browser on the same local network, replacing the IP address with your Raspberry Pi's address:
+On a computer on the same network, open:
 
-```text
-http://<raspberry-pi-ip>:8000/status
+- Dashboard: `http://<raspberry-pi-ip>:8000/`
+- JSON API: `http://<raspberry-pi-ip>:8000/status`
+
+## Run at boot with systemd
+
+Create `/etc/systemd/system/homelab.service`, replacing the user and path with your own:
+
+```ini
+[Unit]
+Description=Raspberry Pi Home Lab status server
+After=network.target
+
+[Service]
+User=jason
+WorkingDirectory=/home/jason/projects/raspberry-pi-home-lab
+ExecStart=/usr/bin/python3 server.py
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
 ```
 
-The endpoint returns JSON containing the hostname, operating system, timestamp, memory information, disk usage, and uptime.
+Then enable and start it:
 
-## Test error handling
-
-Open an unknown endpoint, such as:
-
-```text
-http://<raspberry-pi-ip>:8000/test
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now homelab
 ```
 
-The server should return HTTP 404.
+View the logs:
+
+```bash
+journalctl -u homelab -f
+```
+
+## Run the tests
+
+```bash
+python3 -m unittest -v
+```
 
 ## Project files
 
+- `server.py` — HTTP server for the dashboard and JSON API.
+- `index.html` — web dashboard.
 - `app.py` — command-line system status report.
-- `server.py` — HTTP server that exposes system status as JSON.
+- `test_server.py` — automated API tests.
+
+## Security note
+
+The server has no authentication. Use it only on a trusted home network and do not expose it to the internet.
 
 ## Learning outcomes
 
-This project provides practical experience with Linux commands, Python file and system operations, HTTP request handling, JSON responses, SSH authentication, and Git version control.
+Linux commands and services, Python file and system operations, HTTP request handling, JSON responses, SSH authentication, automated testing, and Git version control.
 
 ## Future improvements
 
-- Add automated tests.
-- Improve error handling.
-- Add structured logging.
-- Run the API as a managed system service.
+- Add a test for the CPU temperature field.
+- Move code shared by `app.py` and `server.py` into one module.
