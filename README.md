@@ -6,6 +6,7 @@ A beginner-friendly home lab project built on Raspberry Pi 4 to practise Linux s
 
 - Web dashboard that refreshes every 5 seconds.
 - JSON HTTP endpoint at `/status`.
+- Records CPU, temperature, and memory every minute and shows a 24-hour chart.
 - Reports CPU usage and CPU temperature.
 - Reports memory, root filesystem disk usage, and system uptime.
 - Returns HTTP 404 for unknown endpoints and HTTP 500 if status collection fails.
@@ -73,9 +74,14 @@ python3 -m unittest -v
 ## Project files
 
 - `server.py` — HTTP server for the dashboard and JSON API.
+- `history.py` — stores and reads readings in a SQLite database.
 - `index.html` — web dashboard.
 - `app.py` — command-line system status report.
 - `test_server.py` — automated API tests.
+
+## Find the Raspberry Pi
+
+If the IP address changes, use the hostname instead: `http://raspberrypi.local:8000/`
 
 ## Security note
 
