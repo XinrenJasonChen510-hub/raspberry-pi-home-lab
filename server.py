@@ -5,6 +5,7 @@ import shutil
 import time
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from history import get_history, init_db, start_recording
 from pathlib import Path
 
 INDEX = Path(__file__).with_name("index.html")
@@ -122,6 +123,16 @@ class StatusHandler(BaseHTTPRequestHandler):
 
             return
 
+        if path == "/history":
+            response = json.dumps(get_history()).encode("utf-8")
+
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(response)))
+            self.end_headers()
+            self.wfile.write(response)
+            return
+
         if path != "/status":
             logging.warning("Unknown endpoint requested: %s", self.path)
             self.send_error(404, "Endpoint not found")
@@ -154,6 +165,9 @@ class StatusHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    init_db()
+    start_recording(get_status)
+
     server = ThreadingHTTPServer(("0.0.0.0", 8000), StatusHandler)
     print("System Status API running on port 8000")
     print("Endpoint: http://192.168.3.152:8000/status")

@@ -143,11 +143,17 @@
             </div>
         </div>
 
+        <div class="card" style="margin-top: 20px;">
+            <h2>Last 24 hours</h2>
+            <canvas id="history-chart" height="120"></canvas>
+        </div>
+
         <p class="footer" id="updated">
             Waiting for Raspberry Pi...
         </p>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script>
         function updateProgressBar(barId, percentage) {
             const bar = document.getElementById(barId);
@@ -218,6 +224,55 @@ document.getElementById("temperature").textContent =
                     "Unable to connect to Raspberry Pi API";
             }
         }
+
+        let historyChart;
+
+        async function updateHistory() {
+            try {
+                const response = await fetch("/history");
+                const rows = await response.json();
+
+                const labels = rows.map(row =>
+                    new Date(row.time * 1000).toLocaleTimeString(
+                        [], { hour: "2-digit", minute: "2-digit" }
+                    )
+                );
+
+                const lines = [
+                    { label: "CPU %", data: rows.map(r => r.cpu), borderColor: "#22c55e" },
+                    { label: "Temperature °C", data: rows.map(r => r.temp), borderColor: "#f59e0b" },
+                    { label: "Memory %", data: rows.map(r => r.memory), borderColor: "#3b82f6" },
+                ].map(line => ({ ...line, pointRadius: 0, borderWidth: 2, tension: 0.3 }));
+
+                if (!historyChart) {
+                    historyChart = new Chart(
+                        document.getElementById("history-chart"),
+                        {
+                            type: "line",
+                            data: { labels: labels, datasets: lines },
+                            options: {
+                                scales: {
+                                    x: { ticks: { color: "#9ca3af", maxTicksLimit: 8 } },
+                                    y: { ticks: { color: "#9ca3af" } },
+                                },
+                                plugins: { legend: { labels: { color: "#e5e7eb" } } },
+                            },
+                        }
+                    );
+                } else {
+                    historyChart.data.labels = labels;
+                    historyChart.data.datasets.forEach((d, i) => {
+                        d.data = lines[i].data;
+                    });
+                    historyChart.update();
+                }
+            } catch (error) {
+                console.error("History chart failed", error);
+            }
+        }
+
+        updateHistory();
+        setInterval(updateHistory, 60000);
 
         updateDashboard();
         setInterval(updateDashboard, 5000);
